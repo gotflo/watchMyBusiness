@@ -136,6 +136,7 @@ def test_entetes_securite(client):
     assert entetes["x-frame-options"] == "DENY"
     assert entetes["referrer-policy"] == "strict-origin-when-cross-origin"
     assert "max-age=" in entetes["strict-transport-security"]
+    assert "default-src 'self'" in entetes["content-security-policy"]
 
 
 def test_cache_borne(monkeypatch):

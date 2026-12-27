@@ -45,6 +45,15 @@ from .entrepot import serialisable
 STATIQUE = Path(os.environ.get("FRONT") or Path(__file__).parent / "static")
 DUREE_CACHE_S = 300
 CACHE_MAX = int(os.environ.get("CACHE_MAX", "512"))  # borne du cache (endpoint public)
+# Politique de sécurité du contenu. Le front n'a aucun script en ligne (tout est servi
+# en même origine) ; les polices viennent du CDN Google Fonts, et React comme Recharts
+# posent des styles en ligne, d'où « unsafe-inline » limité aux styles.
+CSP = (
+    "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; "
+    "img-src 'self' data:; script-src 'self'; connect-src 'self'; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com data:"
+)
 journal = logging.getLogger(__name__)
 SENTIMENTS = {"POSITIF", "NEGATIF", "NEUTRE", "MIXTE"}
 SEUIL = float(os.environ.get("SEUIL_CONFIANCE", "0.92"))  # sous ce seuil : « à vérifier »
@@ -413,6 +422,7 @@ def creer_application():
         reponse.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         reponse.headers.setdefault("Strict-Transport-Security",
                                    "max-age=31536000; includeSubDomains")
+        reponse.headers.setdefault("Content-Security-Policy", CSP)
         return reponse
 
     cfg = None
